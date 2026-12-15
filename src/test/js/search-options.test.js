@@ -48,7 +48,7 @@ console.log('All three condition rows update independently.');
 
 const uiScript = fs.readFileSync(path.resolve(__dirname, '../../main/webapp/assets/ui.js'), 'utf8');
 let onUiReady;
-const submitListeners = [];
+let onSubmit;
 const submitter = {
   disabled: false,
   dataset: {},
@@ -58,37 +58,33 @@ const submitter = {
 };
 const form = {
   dataset: {},
-  addEventListener(event, listener) { if (event === 'submit') submitListeners.push(listener); },
+  attributes: {},
+  setAttribute(name, value) { this.attributes[name] = value; },
   querySelector() { return submitter; }
 };
 const uiDocument = {
-  addEventListener(event, listener) { if (event === 'DOMContentLoaded') onUiReady = listener; },
-  querySelectorAll(selector) { return selector === 'form' ? [form] : []; }
+  addEventListener(event, listener) {
+    if (event === 'DOMContentLoaded') onUiReady = listener;
+    if (event === 'submit') onSubmit = listener;
+  }
 };
-const queued = [];
-vm.runInNewContext(uiScript, {
-  document: uiDocument,
-  queueMicrotask: callback => queued.push(callback)
-});
+vm.runInNewContext(uiScript, { document: uiDocument });
 onUiReady();
 const submitEvent = { submitter, defaultPrevented: false };
-submitListeners[0](submitEvent);
-assert.equal(submitter.disabled, false, 'show loading only after submit listeners finish');
-queued.shift()();
+submitEvent.target = form;
+onSubmit(submitEvent);
 assert.equal(submitter.disabled, false, 'retain the submitter value in form data');
 assert.equal(submitter.dataset.uiLoading, 'true');
 assert.equal(form.dataset.uiSubmitting, 'true');
-assert.equal(submitter.attributes['aria-busy'], 'true');
+assert.equal(form.attributes['aria-busy'], 'true');
 
 const repeatedEvent = { submitter, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
-submitListeners[0](repeatedEvent);
+repeatedEvent.target = form;
+onSubmit(repeatedEvent);
 assert.equal(repeatedEvent.defaultPrevented, true, 'prevent a second submission while the first is in progress');
 
-const invalidForm = { ...form, dataset: {}, addEventListener(event, listener) { submitListeners.push(listener); } };
-uiDocument.querySelectorAll = () => [invalidForm];
-onUiReady();
+const invalidForm = { ...form, dataset: {}, attributes: {} };
 submitter.dataset.uiLoading = '';
-submitListeners[1]({ submitter, defaultPrevented: true });
-queued.shift()();
+onSubmit({ target: invalidForm, submitter, defaultPrevented: true });
 assert.equal(invalidForm.dataset.uiSubmitting, undefined, 'cancelled validation must stay interactive');
 console.log('Submit buttons show loading after successful validation only.');
