@@ -14,5 +14,6 @@ document.addEventListener('DOMContentLoaded', function () {
     submitter.dataset.uiLoading = 'true';
     submitter.classList.add('is-loading');
     submitter.setAttribute('aria-disabled', 'true');
+    submitter.setAttribute('aria-label', '正在提交');
   });
 });
