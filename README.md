@@ -205,3 +205,7 @@ work/           PDF、OCR 与数据整理脚本
 ## Hugging Face Spaces 部署
 
 本项目的 Docker 镜像默认监听 Hugging Face Spaces 所需的 `7860` 端口。创建 Docker Space 后，将仓库文件同步到 Space，并在 **Settings → Variables and secrets** 中配置数据库和 DeepSeek 变量。完整步骤见 [Hugging Face Spaces 部署说明](docs/huggingface-spaces-deployment.md)。
+
+## Railway 长期免费部署
+
+如需保留 Java 网站和 MySQL 账号数据，可在 Railway Free 计划中部署 Docker Web 服务和 MySQL 服务。官方当前列出每月 5 美元资源额度，空闲服务会休眠，MySQL 可挂载持久卷。额度耗尽时服务暂停，平台规则可能调整。配置步骤见 [Railway 部署说明](docs/railway-deployment.md)。
