@@ -1,0 +1,20 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- 公共页脚：资料出处与技术栈说明 --%>
+<footer class="site-footer">
+    <div class="footer-inner">
+        <span class="footer-brand">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 20.2V10.2" stroke="#eaf5ec" stroke-width="1.7" stroke-linecap="round"/>
+                    <path d="M12 13.6c-3.9 0-6.3-2.3-6.8-5.9 3.9 0 6.3 2.3 6.8 5.9Z" fill="#a7d9ba" fill-opacity=".9"/>
+                    <path d="M12 9.8c3.9 0 6.3-2.3 6.8-5.9-3.9 0-6.3 2.3-6.8 5.9Z" fill="#e1f3e4" fill-opacity=".95"/>
+                </svg>
+            </span>
+            作物知识库
+        </span>
+        <span class="footer-meta">
+            <span>资料整理自《课程设计资料》PDF，按页保留来源</span>
+            <span>Java Servlet · JSP · MySQL · DeepSeek</span>
+        </span>
+    </div>
+</footer>

@@ -11,40 +11,39 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title><%= existing?"编辑":"新增" %>作物 · 管理后台</title>
-        <link rel="stylesheet" href="<%= root %>/assets/site.css?v=20261013-ui6">
-        <link rel="stylesheet" href="<%= root %>/assets/admin.css?v=20261013-ui6">
+        <title><%= existing ? "编辑" : "新增" %>作物 · 管理后台</title>
+        <link rel="stylesheet" href="<%= root %>/assets/site.css?v=20261210">
+        <link rel="stylesheet" href="<%= root %>/assets/admin.css?v=20261210">
     </head>
     <body>
-        <header class="site-header">
-            <a class="brand" href="<%= root %>/">作物知识库</a>
-            <nav>
-                <a href="<%= root %>/admin/crops">返回列表</a>
-                <form action="<%= root %>/logout" method="post">
-<input type="hidden" name="_csrf" value="<%= com.cropknowledge.web.Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
-                    <button class="link-button" type="submit">退出</button>
-                </form>
-            </nav>
-        </header>
-        <main class="page admin-page">
+        <a class="skip-link" href="#main">跳到主要内容</a>
+        <%@ include file="/WEB-INF/views/_header.jspf" %>
+        <main id="main" class="page admin-page">
             <a class="back-link" href="<%= root %>/admin/crops">← 返回资料列表</a>
-            <div class="intro">
-                <span class="eyebrow">CROP EDITOR</span>
-                <h1><%= existing?"编辑作物资料":"新增作物资料" %></h1>
-                <p>保存后可继续维护别名、样品和图片。</p>
-            </div>
-            <% if(error!=null){ %>
+            <header class="page-head">
+                <div>
+                    <p class="eyebrow">CROP EDITOR</p>
+                    <h1><%= existing ? "编辑作物资料" : "新增作物资料" %></h1>
+                    <p>保存后可继续维护别名、样品和图片。</p>
+                </div>
+            </header>
+
+            <% if (error != null) { %>
                 <p class="error" role="alert"><%= Html.escape(error) %></p>
             <% } %>
-            <% if("1".equals(request.getParameter("saved"))){ %>
+            <% if ("1".equals(request.getParameter("saved"))) { %>
                 <p class="success" role="status">保存成功。</p>
             <% } %>
+
             <section class="admin-card">
-                <h2>基本资料与审核</h2>
+                <div class="card-head">
+                    <h2>基本资料与审核</h2>
+                    <p>带 * 的字段为必填</p>
+                </div>
                 <form class="admin-form" method="post" action="<%= root %>/admin/crops">
-<input type="hidden" name="_csrf" value="<%= com.cropknowledge.web.Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
+                    <input type="hidden" name="_csrf" value="<%= Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
                     <input type="hidden" name="action" value="save">
-                    <input type="hidden" name="id" value="<%= existing?crop.id:"" %>">
+                    <input type="hidden" name="id" value="<%= existing ? crop.id : "" %>">
                     <div class="form-grid">
                         <label>
                             中文名 *
@@ -68,13 +67,18 @@
                         </label>
                         <label>
                             来源页码
-                            <input type="number" min="1" name="sourcePage" value="<%= crop.sourcePage==0?"":crop.sourcePage %>">
+                            <input type="number" min="1" name="sourcePage" value="<%= crop.sourcePage == 0 ? "" : crop.sourcePage %>">
                         </label>
                         <label>
                             审核状态
                             <select name="reviewStatus">
-                                <% for(String item:(String[])request.getAttribute("statuses")){ %>
-                                    <option value="<%= item %>" <%= item.equals(crop.reviewStatus)?"selected":"" %>><%= item %></option>
+                                <% for (String item : (String[]) request.getAttribute("statuses")) {
+                                       String itemLabel = "APPROVED".equals(item) ? "已发布"
+                                           : "PENDING".equals(item) ? "待审核"
+                                           : "DRAFT".equals(item) ? "草稿"
+                                           : "REJECTED".equals(item) ? "已驳回" : item;
+                                %>
+                                    <option value="<%= item %>" <%= item.equals(crop.reviewStatus) ? "selected" : "" %>><%= itemLabel %></option>
                                 <% } %>
                             </select>
                         </label>
@@ -99,54 +103,79 @@
                         <button class="button" type="submit">保存资料</button>
                     </div>
                 </form>
-                <% if(existing){ %>
-                    <form method="post" action="<%= root %>/admin/crops" class="form-actions">
-<input type="hidden" name="_csrf" value="<%= com.cropknowledge.web.Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
-                        <input type="hidden" name="action" value="delete">
-                        <input type="hidden" name="cropId" value="<%= crop.id %>">
-                        <button class="danger-button" type="submit" onclick="return confirm('确定删除该作物及其关联资料吗？')">删除作物</button>
-                    </form>
+                <% if (existing) { %>
+                    <div class="danger-zone">
+                        <div>
+                            <strong>删除作物</strong>
+                            <p>删除后该作物的别名、样品与图片记录会一并移除。</p>
+                        </div>
+                        <form method="post" action="<%= root %>/admin/crops">
+                            <input type="hidden" name="_csrf" value="<%= Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="cropId" value="<%= crop.id %>">
+                            <button class="danger-button" type="submit" onclick="return confirm('确定删除该作物及其关联资料吗？')">删除作物</button>
+                        </form>
+                    </div>
                 <% } %>
             </section>
-            <% if(existing){ %>
+
+            <% if (existing) { %>
                 <section class="admin-card">
-                    <h2>别名</h2>
+                    <div class="card-head">
+                        <h2>别名</h2>
+                        <p><%= crop.aliases.size() %> 个别名</p>
+                    </div>
                     <div class="tag-list">
-                        <% for(String alias:crop.aliases){ %>
+                        <% for (String alias : crop.aliases) { %>
                             <span class="tag"><%= Html.escape(alias) %>
-                            <form method="post" action="<%= root %>/admin/crops">
-<input type="hidden" name="_csrf" value="<%= com.cropknowledge.web.Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
-                                <input type="hidden" name="action" value="deleteAlias">
-                                <input type="hidden" name="cropId" value="<%= crop.id %>">
-                                <input type="hidden" name="alias" value="<%= Html.escape(alias) %>">
-                                <button title="删除" onclick="return confirm('删除这个别名吗？')">×</button>
-                            </form>
+                                <form method="post" action="<%= root %>/admin/crops">
+                                    <input type="hidden" name="_csrf" value="<%= Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
+                                    <input type="hidden" name="action" value="deleteAlias">
+                                    <input type="hidden" name="cropId" value="<%= crop.id %>">
+                                    <input type="hidden" name="alias" value="<%= Html.escape(alias) %>">
+                                    <button title="删除" onclick="return confirm('删除这个别名吗？')">×</button>
+                                </form>
                             </span>
                         <% } %>
                     </div>
                     <form class="inline-form" method="post" action="<%= root %>/admin/crops">
-<input type="hidden" name="_csrf" value="<%= com.cropknowledge.web.Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
+                        <input type="hidden" name="_csrf" value="<%= Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
                         <input type="hidden" name="action" value="addAlias">
                         <input type="hidden" name="cropId" value="<%= crop.id %>">
                         <input name="alias" maxlength="100" required placeholder="新增别名">
                         <button class="button small" type="submit">添加别名</button>
                     </form>
                 </section>
+
                 <section class="admin-card">
-                    <h2>样品与检测数据</h2>
-                    <% if(crop.samples.isEmpty()){ %>
+                    <div class="card-head">
+                        <h2>样品与检测数据</h2>
+                        <p><%= crop.samples.size() %> 个样品</p>
+                    </div>
+                    <% if (crop.samples.isEmpty()) { %>
                         <p class="subtle">暂无样品记录。</p>
                     <% } %>
-                    <% for(Crop.Sample sample:crop.samples){ %>
+                    <% for (Crop.Sample sample : crop.samples) { %>
                         <div class="related-row">
-                            <div class="sample-summary">
-                                <strong><%= Html.escape(sample.origin) %></strong> · <%= Html.escape(sample.testPart) %>
-                                <p class="subtle">含油率：<%= sample.oilContent==null?"—":sample.oilContent %>　碘值：<%= sample.iodineValue==null?"—":sample.iodineValue %>　酸值：<%= sample.acidValue==null?"—":sample.acidValue %>　皂化值：<%= sample.saponificationValue==null?"—":sample.saponificationValue %></p>
+                            <div class="sample-head-row">
+                                <div class="sample-summary">
+                                    <strong><%= Html.escape(sample.origin) %></strong> · <%= Html.escape(sample.testPart) %>
+                                    <p>含油率：<%= sample.oilContent == null ? "—" : sample.oilContent %>　碘值：<%= sample.iodineValue == null ? "—" : sample.iodineValue %>　酸值：<%= sample.acidValue == null ? "—" : sample.acidValue %>　皂化值：<%= sample.saponificationValue == null ? "—" : sample.saponificationValue %></p>
+                                </div>
+                                <div class="sample-tools">
+                                    <form method="post" action="<%= root %>/admin/crops">
+                                        <input type="hidden" name="_csrf" value="<%= Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
+                                        <input type="hidden" name="action" value="deleteSample">
+                                        <input type="hidden" name="cropId" value="<%= crop.id %>">
+                                        <input type="hidden" name="sampleId" value="<%= sample.id %>">
+                                        <button class="danger-link" onclick="return confirm('删除这条样品记录吗？')">删除</button>
+                                    </form>
+                                </div>
                             </div>
                             <details>
                                 <summary>编辑检测数据</summary>
                                 <form class="admin-form sample-edit-form" method="post" action="<%= root %>/admin/crops">
-<input type="hidden" name="_csrf" value="<%= com.cropknowledge.web.Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
+                                    <input type="hidden" name="_csrf" value="<%= Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
                                     <input type="hidden" name="action" value="updateSample">
                                     <input type="hidden" name="cropId" value="<%= crop.id %>">
                                     <input type="hidden" name="sampleId" value="<%= sample.id %>">
@@ -169,19 +198,19 @@
                                         </label>
                                         <label>
                                             含油率
-                                            <input type="number" min="0" step="any" name="oilContent" value="<%= sample.oilContent==null?"":sample.oilContent %>">
+                                            <input type="number" min="0" step="any" name="oilContent" value="<%= sample.oilContent == null ? "" : sample.oilContent %>">
                                         </label>
                                         <label>
                                             碘值
-                                            <input type="number" min="0" step="any" name="iodineValue" value="<%= sample.iodineValue==null?"":sample.iodineValue %>">
+                                            <input type="number" min="0" step="any" name="iodineValue" value="<%= sample.iodineValue == null ? "" : sample.iodineValue %>">
                                         </label>
                                         <label>
                                             酸值
-                                            <input type="number" min="0" step="any" name="acidValue" value="<%= sample.acidValue==null?"":sample.acidValue %>">
+                                            <input type="number" min="0" step="any" name="acidValue" value="<%= sample.acidValue == null ? "" : sample.acidValue %>">
                                         </label>
                                         <label>
                                             皂化值
-                                            <input type="number" min="0" step="any" name="saponificationValue" value="<%= sample.saponificationValue==null?"":sample.saponificationValue %>">
+                                            <input type="number" min="0" step="any" name="saponificationValue" value="<%= sample.saponificationValue == null ? "" : sample.saponificationValue %>">
                                         </label>
                                     </div>
                                     <div class="component-grid">
@@ -209,18 +238,12 @@
                                     <button class="button small" type="submit">保存样品</button>
                                 </form>
                             </details>
-                            <form method="post" action="<%= root %>/admin/crops">
-<input type="hidden" name="_csrf" value="<%= com.cropknowledge.web.Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
-                                <input type="hidden" name="action" value="deleteSample">
-                                <input type="hidden" name="cropId" value="<%= crop.id %>">
-                                <input type="hidden" name="sampleId" value="<%= sample.id %>">
-                                <button class="danger-link" onclick="return confirm('删除这条样品记录吗？')">删除</button>
-                            </form>
                         </div>
                     <% } %>
+
                     <h3>新增样品</h3>
                     <form class="admin-form" method="post" action="<%= root %>/admin/crops">
-<input type="hidden" name="_csrf" value="<%= com.cropknowledge.web.Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
+                        <input type="hidden" name="_csrf" value="<%= Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
                         <input type="hidden" name="action" value="addSample">
                         <input type="hidden" name="cropId" value="<%= crop.id %>">
                         <div class="form-grid">
@@ -259,7 +282,7 @@
                         </div>
                         <div class="component-grid">
                             <span class="field-caption">脂肪酸组成（可单独填写每项）</span>
-                            <% for(String componentName:componentNames){ %>
+                            <% for (String componentName : componentNames) { %>
                                 <label>
                                     <%= componentName %>
                                     <input type="number" min="0" step="any" name="component_<%= componentName.replace(":", "_") %>" placeholder="—">
@@ -273,23 +296,28 @@
                         <button class="button small" type="submit">添加样品</button>
                     </form>
                 </section>
+
                 <section class="admin-card image-manager">
                     <div class="image-section-heading">
-                        <div><span class="section-kicker">IMAGE LIBRARY</span><h2>图片管理</h2></div>
+                        <div>
+                            <span class="section-kicker">IMAGE LIBRARY</span>
+                            <h2>图片管理</h2>
+                        </div>
                         <span class="image-count"><%= crop.images.size() %> 张图片</span>
                     </div>
                     <p class="image-section-description">维护图片标题，选择一张封面用于展示作物资料。</p>
                     <div class="admin-images">
-                        <% for(Crop.Image image:crop.images){ %>
+                        <% for (Crop.Image image : crop.images) { %>
                             <figure>
-                                <img src="<%= root %>/assets/crops/<%= Html.escape(image.path) %>" alt="<%= Html.escape(image.title) %>">
-                                <figcaption><span class="image-caption-title" title="<%= Html.escape(image.title) %>"><%= Html.escape(image.title) %></span>
-                                <% if(image.cover){ %>
-                                    <span class="status status-APPROVED">封面</span>
-                                <% } %>
+                                <img src="<%= root %>/assets/crops/<%= Html.escape(image.path) %>" alt="<%= Html.escape(image.title) %>" loading="lazy">
+                                <figcaption>
+                                    <span class="image-caption-title" title="<%= Html.escape(image.title) %>"><%= Html.escape(image.title) %></span>
+                                    <% if (image.cover) { %>
+                                        <span class="status status-APPROVED">封面</span>
+                                    <% } %>
                                 </figcaption>
                                 <form class="image-title-form" method="post" action="<%= root %>/admin/crops">
-<input type="hidden" name="_csrf" value="<%= com.cropknowledge.web.Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
+                                    <input type="hidden" name="_csrf" value="<%= Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
                                     <input type="hidden" name="action" value="updateImage">
                                     <input type="hidden" name="cropId" value="<%= crop.id %>">
                                     <input type="hidden" name="imageId" value="<%= image.id %>">
@@ -297,19 +325,19 @@
                                     <button class="small-link" type="submit">保存标题</button>
                                 </form>
                                 <div class="image-actions">
-                                    <% if(!image.cover){ %>
+                                    <% if (!image.cover) { %>
                                         <form method="post" action="<%= root %>/admin/crops">
-<input type="hidden" name="_csrf" value="<%= com.cropknowledge.web.Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
+                                            <input type="hidden" name="_csrf" value="<%= Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
                                             <input type="hidden" name="action" value="setCover">
                                             <input type="hidden" name="cropId" value="<%= crop.id %>">
                                             <input type="hidden" name="imageId" value="<%= image.id %>">
                                             <button class="small-link">设为封面</button>
                                         </form>
-                                    <% }else{ %>
+                                    <% } else { %>
                                         <span class="current-cover">当前封面</span>
                                     <% } %>
                                     <form method="post" action="<%= root %>/admin/crops">
-<input type="hidden" name="_csrf" value="<%= com.cropknowledge.web.Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
+                                        <input type="hidden" name="_csrf" value="<%= Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
                                         <input type="hidden" name="action" value="deleteImage">
                                         <input type="hidden" name="cropId" value="<%= crop.id %>">
                                         <input type="hidden" name="imageId" value="<%= image.id %>">
@@ -320,7 +348,7 @@
                         <% } %>
                     </div>
                     <form class="image-upload-form" method="post" action="<%= root %>/admin/crops" enctype="multipart/form-data">
-<input type="hidden" name="_csrf" value="<%= com.cropknowledge.web.Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
+                        <input type="hidden" name="_csrf" value="<%= Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
                         <input type="hidden" name="action" value="uploadImage">
                         <input type="hidden" name="cropId" value="<%= crop.id %>">
                         <label class="upload-field" for="image-file">选择图片
@@ -338,5 +366,6 @@
                 </section>
             <% } %>
         </main>
+        <%@ include file="/WEB-INF/views/_footer.jspf" %>
     </body>
 </html>

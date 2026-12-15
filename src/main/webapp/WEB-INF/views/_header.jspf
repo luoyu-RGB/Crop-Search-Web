@@ -1,0 +1,55 @@
+<%@ page pageEncoding="UTF-8" %>
+<%--
+    公共页头：品牌标识与主导航。
+    由各页面通过静态 include 引入，自动高亮当前所在栏目。
+--%>
+<%
+    String navRoot = request.getContextPath();
+    String navPath = request.getServletPath();
+    if (navPath == null) navPath = "/";
+    boolean navLoggedIn = session.getAttribute("userId") != null;
+    boolean navIsAdmin = "ADMIN".equals(session.getAttribute("role"));
+    String navName = String.valueOf(session.getAttribute("username") == null ? "" : session.getAttribute("username"));
+    String navInitial = navName.isEmpty() ? "·" : navName.substring(0, 1).toUpperCase();
+    boolean navSearchOn = "/search".equals(navPath) || navPath.startsWith("/crop/");
+    boolean navAssistantOn = "/assistant".equals(navPath);
+    boolean navAccountOn = navPath.startsWith("/account");
+    boolean navAdminOn = navPath.startsWith("/admin");
+    boolean navLoginOn = "/login".equals(navPath);
+    boolean navRegisterOn = "/register".equals(navPath);
+%>
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="<%= navRoot %>/">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 20.2V10.2" stroke="#eaf5ec" stroke-width="1.7" stroke-linecap="round"/>
+                    <path d="M12 13.6c-3.9 0-6.3-2.3-6.8-5.9 3.9 0 6.3 2.3 6.8 5.9Z" fill="#a7d9ba" fill-opacity=".9"/>
+                    <path d="M12 9.8c3.9 0 6.3-2.3 6.8-5.9-3.9 0-6.3 2.3-6.8 5.9Z" fill="#e1f3e4" fill-opacity=".95"/>
+                </svg>
+            </span>
+            <span class="brand-text">作物知识库<small>CROP KNOWLEDGE</small></span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+            <% if (!navLoggedIn) { %>
+                <a class="nav-link<%= navAssistantOn ? " is-active" : "" %>" href="<%= navRoot %>/assistant"<%= navAssistantOn ? " aria-current=\"page\"" : "" %>>AI 问答</a>
+                <a class="nav-link<%= navLoginOn ? " is-active" : "" %>" href="<%= navRoot %>/login"<%= navLoginOn ? " aria-current=\"page\"" : "" %>>登录</a>
+                <a class="nav-link nav-cta" href="<%= navRoot %>/register"<%= navRegisterOn ? " aria-current=\"page\"" : "" %>>注册</a>
+            <% } else { %>
+                <a class="nav-link<%= navSearchOn ? " is-active" : "" %>" href="<%= navRoot %>/search"<%= navSearchOn ? " aria-current=\"page\"" : "" %>>作物查询</a>
+                <a class="nav-link<%= navAssistantOn ? " is-active" : "" %>" href="<%= navRoot %>/assistant"<%= navAssistantOn ? " aria-current=\"page\"" : "" %>>AI 问答</a>
+                <% if (navIsAdmin) { %>
+                    <a class="nav-link<%= navAdminOn ? " is-active" : "" %>" href="<%= navRoot %>/admin/crops"<%= navAdminOn ? " aria-current=\"page\"" : "" %>>管理后台</a>
+                <% } %>
+                <a class="nav-link<%= navAccountOn ? " is-active" : "" %>" href="<%= navRoot %>/account/"<%= navAccountOn ? " aria-current=\"page\"" : "" %>>
+                    <span class="avatar" aria-hidden="true"><%= com.cropknowledge.web.Html.escape(navInitial) %></span>
+                    <span><%= com.cropknowledge.web.Html.escape(navName) %></span>
+                </a>
+                <form action="<%= navRoot %>/logout" method="post">
+                    <input type="hidden" name="_csrf" value="<%= com.cropknowledge.web.Html.escape(com.cropknowledge.web.Csrf.token(request)) %>">
+                    <button class="link-button nav-link" type="submit">退出</button>
+                </form>
+            <% } %>
+        </nav>
+    </div>
+</header>
