@@ -9,8 +9,8 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>OCR 字段建议 · 作物知识库</title>
-        <link rel="stylesheet" href="<%= root %>/assets/site.css?v=20261210">
-        <link rel="stylesheet" href="<%= root %>/assets/admin.css?v=20261210">
+        <link rel="stylesheet" href="<%= root %>/assets/site.css?v=20261215">
+        <link rel="stylesheet" href="<%= root %>/assets/admin.css?v=20261215">
     </head>
     <body>
         <a class="skip-link" href="#main">跳到主要内容</a>

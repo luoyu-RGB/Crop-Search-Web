@@ -45,3 +45,50 @@ assert.deepEqual(rows.map(row => row.value.options.map(option => option.value)),
 rows[0].field.change('family');
 assert.deepEqual(rows[0].value.options.map(option => option.value), ['', '松科']);
 console.log('All three condition rows update independently.');
+
+const uiScript = fs.readFileSync(path.resolve(__dirname, '../../main/webapp/assets/ui.js'), 'utf8');
+let onUiReady;
+const submitListeners = [];
+const submitter = {
+  disabled: false,
+  dataset: {},
+  classList: { add(value) { this.value = value; } },
+  attributes: {},
+  setAttribute(name, value) { this.attributes[name] = value; }
+};
+const form = {
+  dataset: {},
+  addEventListener(event, listener) { if (event === 'submit') submitListeners.push(listener); },
+  querySelector() { return submitter; }
+};
+const uiDocument = {
+  addEventListener(event, listener) { if (event === 'DOMContentLoaded') onUiReady = listener; },
+  querySelectorAll(selector) { return selector === 'form' ? [form] : []; }
+};
+const queued = [];
+vm.runInNewContext(uiScript, {
+  document: uiDocument,
+  queueMicrotask: callback => queued.push(callback)
+});
+onUiReady();
+const submitEvent = { submitter, defaultPrevented: false };
+submitListeners[0](submitEvent);
+assert.equal(submitter.disabled, false, 'show loading only after submit listeners finish');
+queued.shift()();
+assert.equal(submitter.disabled, false, 'retain the submitter value in form data');
+assert.equal(submitter.dataset.uiLoading, 'true');
+assert.equal(form.dataset.uiSubmitting, 'true');
+assert.equal(submitter.attributes['aria-busy'], 'true');
+
+const repeatedEvent = { submitter, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+submitListeners[0](repeatedEvent);
+assert.equal(repeatedEvent.defaultPrevented, true, 'prevent a second submission while the first is in progress');
+
+const invalidForm = { ...form, dataset: {}, addEventListener(event, listener) { submitListeners.push(listener); } };
+uiDocument.querySelectorAll = () => [invalidForm];
+onUiReady();
+submitter.dataset.uiLoading = '';
+submitListeners[1]({ submitter, defaultPrevented: true });
+queued.shift()();
+assert.equal(invalidForm.dataset.uiSubmitting, undefined, 'cancelled validation must stay interactive');
+console.log('Submit buttons show loading after successful validation only.');

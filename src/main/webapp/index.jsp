@@ -10,7 +10,7 @@
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <meta name="description" content="作物知识库：作物资料查询与 AI 辅助问答平台">
         <title>作物知识库 · 作物资料查询与 AI 问答</title>
-        <link rel="stylesheet" href="<%= root %>/assets/site.css?v=20261210">
+        <link rel="stylesheet" href="<%= root %>/assets/site.css?v=20261215">
     </head>
     <body>
         <a class="skip-link" href="#main">跳到主要内容</a>

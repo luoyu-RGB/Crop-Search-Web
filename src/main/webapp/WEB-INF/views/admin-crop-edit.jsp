@@ -12,8 +12,8 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <title><%= existing ? "编辑" : "新增" %>作物 · 管理后台</title>
-        <link rel="stylesheet" href="<%= root %>/assets/site.css?v=20261210">
-        <link rel="stylesheet" href="<%= root %>/assets/admin.css?v=20261210">
+        <link rel="stylesheet" href="<%= root %>/assets/site.css?v=20261215">
+        <link rel="stylesheet" href="<%= root %>/assets/admin.css?v=20261215">
     </head>
     <body>
         <a class="skip-link" href="#main">跳到主要内容</a>

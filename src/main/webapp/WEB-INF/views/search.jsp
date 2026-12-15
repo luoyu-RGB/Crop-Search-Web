@@ -18,8 +18,8 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <title>作物查询 · 作物知识库</title>
-        <link rel="stylesheet" href="<%= root %>/assets/site.css?v=20261210">
-        <link rel="stylesheet" href="<%= root %>/assets/crop.css?v=20261210">
+        <link rel="stylesheet" href="<%= root %>/assets/site.css?v=20261215">
+        <link rel="stylesheet" href="<%= root %>/assets/crop.css?v=20261215">
     </head>
     <body>
         <a class="skip-link" href="#main">跳到主要内容</a>
@@ -233,6 +233,6 @@
             <% } %>
         </main>
         <%@ include file="/WEB-INF/views/_footer.jspf" %>
-        <script src="<%= root %>/assets/search.js?v=20261210"></script>
+        <script src="<%= root %>/assets/search.js?v=20261215"></script>
     </body>
 </html>

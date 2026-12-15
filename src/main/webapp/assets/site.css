@@ -330,6 +330,7 @@ ul, ol { margin: 0; }
 
 /* 04 按钮与表单 ----------------------------------------------------------- */
 .button {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -362,6 +363,90 @@ ul, ol { margin: 0; }
 .button:active {
     transform: scale(.98) translateY(0);
     box-shadow: 0 1px 2px rgba(10, 52, 39, .2);
+}
+
+.button:focus-visible,
+.danger-button:focus-visible,
+.small-link:focus-visible,
+.danger-link:focus-visible,
+.link-button:focus-visible {
+    outline: 2px solid var(--forest);
+    outline-offset: 3px;
+}
+
+.button.is-loading,
+.danger-button.is-loading,
+.small-link.is-loading,
+.danger-link.is-loading,
+.link-button.is-loading {
+    position: relative;
+    cursor: wait;
+    pointer-events: none;
+}
+
+.button.is-loading,
+.danger-button.is-loading,
+.small-link.is-loading,
+.danger-link.is-loading,
+.link-button.is-loading { user-select: none; }
+
+.button.is-loading,
+.danger-button.is-loading {
+    color: transparent;
+}
+
+.button.is-loading { --ui-spinner-color: #fff; }
+.button.ghost.is-loading { --ui-spinner-color: var(--forest-dark); }
+.danger-button.is-loading { --ui-spinner-color: var(--danger); }
+
+.button.is-loading > *,
+.danger-button.is-loading > * {
+    opacity: 0;
+}
+
+.button.is-loading::after,
+.danger-button.is-loading::after,
+.small-link.is-loading::after,
+.danger-link.is-loading::after,
+.link-button.is-loading::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: ui-button-spin 700ms linear infinite;
+}
+
+.button.is-loading::after,
+.danger-button.is-loading::after {
+    color: var(--ui-spinner-color);
+}
+
+.small-link.is-loading,
+.danger-link.is-loading,
+.link-button.is-loading {
+    color: transparent;
+}
+
+.small-link.is-loading::after,
+.danger-link.is-loading::after,
+.link-button.is-loading::after {
+    width: 11px;
+    height: 11px;
+    margin: -5.5px 0 0 -5.5px;
+    border-width: 1.5px;
+    color: var(--forest);
+}
+
+.danger-link.is-loading::after { color: var(--danger); }
+
+@keyframes ui-button-spin {
+    to { transform: rotate(360deg); }
 }
 
 .button.small {
@@ -1120,7 +1205,7 @@ label > textarea { margin-top: 7px; }
     font-weight: 700;
 }
 
-.quick-card:hover .quick-action { gap: 10px; }
+.quick-card:hover .quick-action { gap: 6px; }
 
 .quick-action span {
     transition: transform 200ms var(--ease);

@@ -18,3 +18,4 @@
         </span>
     </div>
 </footer>
+<script src="<%= request.getContextPath() %>/assets/ui.js?v=20261215" defer></script>

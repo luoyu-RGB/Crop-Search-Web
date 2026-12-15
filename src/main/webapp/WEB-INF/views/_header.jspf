@@ -5,7 +5,8 @@
 --%>
 <%
     String navRoot = request.getContextPath();
-    String navPath = request.getServletPath();
+    String navPath = (String) request.getAttribute(jakarta.servlet.RequestDispatcher.FORWARD_SERVLET_PATH);
+    if (navPath == null || navPath.isEmpty()) navPath = request.getServletPath();
     if (navPath == null) navPath = "/";
     boolean navLoggedIn = session.getAttribute("userId") != null;
     boolean navIsAdmin = "ADMIN".equals(session.getAttribute("role"));
