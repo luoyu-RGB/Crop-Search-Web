@@ -13,7 +13,7 @@
 
 ## 2. 初始化 MySQL
 
-在 MySQL 服务的 Variables 页面确认数据库、用户名、密码、主机和端口变量。Railway 官方 MySQL 模板通常使用 `MYSQLDATABASE`、`MYSQLUSER`、`MYSQLPASSWORD`、`MYSQLHOST` 和 `MYSQLPORT`。如果实例没有自动生成数据库名，可将 `MYSQLDATABASE` 设为 `crop_knowledge`。
+在 MySQL 服务的 Variables 页面确认用户名、密码、主机和端口变量。Railway 官方 MySQL 模板通常使用 `MYSQLUSER`、`MYSQLPASSWORD`、`MYSQLHOST` 和 `MYSQLPORT`。项目的 `database/schema.sql` 会创建并切换到 `crop_knowledge` 数据库，因此应用连接 URL 应明确使用这个库名，不要直接套用模板的默认 `MYSQLDATABASE` 值，除非它也正好是 `crop_knowledge`。
 
 通过 MySQL Workbench 连接 Railway 给出的公网 TCP 地址和端口，按顺序导入项目文件：
 
@@ -29,10 +29,10 @@ database/approve-initial-crops.sql
 
 ## 3. 配置 Web 服务变量
 
-在 Java Web 服务的 Variables 页面添加以下值。`${{MySQL...}}` 中的 `MySQL` 必须替换成 Railway 项目中实际显示的数据库服务名称。请使用 Railway 的变量插入控件创建这些引用。
+在 Java Web 服务的 Variables 页面添加以下值。`${{MySQL...}}` 中的 `MySQL` 必须替换成 Railway 项目中实际显示的数据库服务名称。请使用 Railway 的变量插入控件创建这些引用。如果你把 SQL 脚本导入了另一个数据库，则 URL 最后一段必须改成那个实际库名。
 
 ```text
-CROP_DB_URL=jdbc:mysql://${{MySQL.MYSQLHOST}}:${{MySQL.MYSQLPORT}}/${{MySQL.MYSQLDATABASE}}?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC
+CROP_DB_URL=jdbc:mysql://${{MySQL.MYSQLHOST}}:${{MySQL.MYSQLPORT}}/crop_knowledge?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC
 CROP_DB_USER=${{MySQL.MYSQLUSER}}
 CROP_DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
 CROP_UPLOAD_DIR=/tmp/crop-uploads
